@@ -17,12 +17,12 @@ function build(R){
   R.scenes.forEach((s,i)=>{
     const o={...s,i,b0:b,b1:b+s.b};b+=s.b;
     o.bgE=el(`<div class="bg" style="background:${C[s.bg]}"></div>`,$('bgs'));
-    o.capE=el(`<div class="cap" style="color:${INK[s.bg]};${s.size?`font-size:${s.size}px`:''}">${(s.cap||'').split('\n').map(l=>l.split(' ').map(w=>{const h=/^\*/.test(w);w=w.replace(/\*/g,'').replace(/_/g,'&nbsp;');const hb=s.bg==='y'?C.k:C.y,hc=s.bg==='y'?C.y:C.k;return `<span class="w ${h?'hl':''}"><i ${h?`style="background:${hb};color:${hc}"`:''}>${w}</i></span>`}).join(' ')).join('<br>')}</div>`,$('over'));
-    o.ws=[...o.capE.querySelectorAll('i')];
+    o.capE=el(`<div class="cap" style="color:${INK[s.bg]};${s.size?`font-size:${s.size}px`:''}">${(s.cap||'').split('\n').map(l=>l.split(' ').map(w=>{const h=/^\*/.test(w);w=w.replace(/\*/g,'').replace(/_/g,'&nbsp;');const hb=s.bg==='y'?C.k:C.y,hc=s.bg==='y'?C.y:C.k;return `<span class="w ${h?'hl':''}"><i ${h?`style="background:${hb};color:${hc}"`:''}><em>${w}</em></i></span>`}).join(' ')).join('<br>')}</div>`,$('over'));
+    o.ws=[...o.capE.querySelectorAll('i')];o.hs=[...o.capE.querySelectorAll('.hl i')];
     if(s.card)o.cardE=el(`<div class="card">${s.card}</div>`,$('over'));
     if(s.tag)o.tagE=el(`<div class="tag" style="color:${INK[s.bg]}">${s.tag}</div>`,$('over'));
     if(s.scr){ // una pantalla nueva o la misma de antes
-      if(prev&&s.same)o.sc=prev;else{const d=SCREENS[s.scr[0]](...(s.scr.slice(1)));const e=el(`<div class="scr" style="background:${d.bg||'#fff'}">${d.html}${d.bg?`<div class="tb" style="background:${d.bg};color:${d.ink||'#15130f'}">${SB}</div>`:''}</div>`,$('view'));o.sc={e,up:d.up,from:o.b0,push:!!prev};prev=o.sc}
+      if(prev&&s.same)o.sc=prev;else{const d=SCREENS[s.scr[0]](...(s.scr.slice(1)));const e=el(`<div class="scr" style="background:${d.bg||'#fff'}">${d.html}${d.bg?`<div class="tb" style="background:${d.bg};color:${d.ink||'#15130f'}">${SB}</div>`:''}</div>`,$('view'));o.sc={e,up:d.up,from:o.b0,push:false};prev=o.sc}
       if(!s.real)o.ejE=el(`<div class="ej" style="color:${INK[s.bg]}">Negocio de ejemplo</div>`,$('over'));
     }
     (s.nums||[]).forEach(n=>{n.e=el(`<div class="num">${n.n}</div>`,$('glass'))});
@@ -31,16 +31,31 @@ function build(R){
   const tapE=el('<div id="tap"></div>',$('glass'));
   const eb0=b,end=el(endHTML(R),$('over'));b+=9;
   const total=b*BEAT;
+  // cortes: cada uno se une en componer.py con un efecto de Cinetic
+  const cuts=[];S.forEach((s,i)=>{if(!i)return;const p=S[i-1],k=s.tr||(s.same?(s.bg===p.bg?'':'filo'):'bandas');if(k)cuts.push({t:s.b0*BEAT,tr:k})});
+  cuts.push({t:eb0*BEAT,tr:'abre'});
+  // la palabra resaltada hace lo que dice
+  function actuar(s,b){
+    const[k,a]=s.act,hb=s.bg==='y'?C.k:C.y,hc=s.bg==='y'?C.y:C.k;
+    s.hs.forEach((w,j)=>{const m=w.firstElementChild;w.parentNode.style.overflow=b>1.3?'visible':'hidden';let x='';
+      if(k==='toca')x=`scale(${1-.16*Math.sin(Math.PI*cl((b-s.tap[0])/.55))})`;
+      if(k==='salta')(s.pops||[]).forEach(p=>{const q=cl((b-p-.06*j)/.5);if(p>1&&q>0&&q<1)x=`translateY(${-20*Math.sin(Math.PI*q)}px) rotate(${-2*Math.sin(Math.PI*2*q)}deg)`});
+      if(k==='cae'){const q=back((b-a)/1);x=`translateY(${26*q}px) rotate(${7*q}deg)`;w.style.transformOrigin='0 50%'}
+      if(k==='aparece')w.style.opacity=.14+.86*io((b-a)/.5);
+      if(k==='seva')w.style.opacity=1-.86*io((b-a)/1.2);
+      if(k==='llena'){const p=key(a,b)*100,F=s.fill||hb;w.style.background=`linear-gradient(to top,${F} ${p}%,transparent ${p}%)`;w.style.boxShadow=`inset 0 0 0 7px ${F}`;
+        m.style.cssText=`font-style:normal;color:transparent;background:linear-gradient(to top,${s.fill?'#fff':hc} ${p}%,${s.fill||INK[s.bg]} ${p}%);-webkit-background-clip:text;background-clip:text`}
+      if(b>1.3||k==='toca')w.style.transform+=' '+x});
+  }
   function render(t){
-    const B=t/BEAT;let cur=S.find(s=>B>=s.b0&&B<s.b1)||(B<eb0+.75?S[S.length-1]:null);
+    const B=t/BEAT;let cur=S.find(s=>B>=s.b0&&B<s.b1)||null;
     const inEnd=B>=eb0;
     S.forEach((s,i)=>{
-      // el fondo entra como una persiana que baja
-      const k=i?out((B-s.b0+.12)/.75):1;const vis=B>=s.b0-.12&&(i===S.length-1||B<S[i+1].b1);
+      const vis=B>=s.b0&&B<s.b1;
       s.bgE.style.display=vis?'':'none';
-      const same=i&&S[i-1].bg===s.bg;s.bgE.style.clipPath=same?'none':`inset(0 0 ${(1-k)*100}% 0)`;
+      
       const on=s===cur;const ca=s.capAt||0;s.capE.style.display=on&&B>=s.b0+ca?'':'none';
-      if(on)s.ws.forEach((w,j)=>{const q=i===0&&j<99?back((B-s.b0+.5-j*.05)/.5):back((B-s.b0-ca-.02-j*.13)/.62);w.style.transform=`translateY(${(1-q)*115}%)`});
+      if(on)s.ws.forEach((w,j)=>{const q=i===0&&j<99?back((B-s.b0+.5-j*.05)/.5):back((B-s.b0-ca-.02-j*.13)/.62);w.style.transform=`translateY(${(1-q)*115}%)`});if(on&&s.act)actuar(s,B-s.b0);
       if(s.tagE)s.tagE.style.display=on?'':'none';if(s.ejE)s.ejE.style.display=on&&B>=s.b0+(s.phAt||0)?'':'none';
       if(s.cardE){s.cardE.style.display=on?'':'none';if(on){const q=back((B-s.b0)/.8),x=s.leave?io((B-s.leave-s.b0)/.8):0;s.cardE.style.transform=`translate(${x*-1250}px,${(1-q)*900}px) rotate(${-2.2+(1-q)*9-x*14}deg)`;
         const st=s.cardE.querySelector('.st');if(st){st.style.backgroundImage=`linear-gradient(${C.r},${C.r})`;st.style.backgroundRepeat='no-repeat';st.style.backgroundPosition='0 56%';st.style.backgroundSize=`${io((B-s.b0-(s.strike||2.2))/.8)*100}% .13em`}}}
@@ -69,7 +84,7 @@ function build(R){
   // marcas de sonido para la banda sonora
   const cues=[];S.forEach((s,i)=>{if(i)cues.push(['whoosh',s.b0*BEAT]);if(s.tap)cues.push(['tap',(s.b0+s.tap[0])*BEAT]);(s.nums||[]).forEach(n=>cues.push(['pop',(s.b0+n.at)*BEAT]));(s.pops||[]).forEach(p=>cues.push(['pop',(s.b0+p)*BEAT]));(s.dings||[]).forEach(p=>cues.push(['ding',(s.b0+p)*BEAT]))});
   cues.push(['whoosh',eb0*BEAT],['pop',(eb0+3.9)*BEAT],['ding',(eb0+4)*BEAT]);
-  return{render,total,cues,beats:b,endAt:eb0*BEAT};
+  return{render,total,cues,cuts,beats:b,endAt:eb0*BEAT};
 }
 const LOGO=`<svg width="164" height="128" xmlns="http://www.w3.org/2000/svg" viewBox="38 56 164 128"><path d="M42 60h55l23 58-27 62z" fill="#fff"/><path d="M142 60h55l-50 120-27-62z" fill="#7fa8a2"/><path d="M120 118l27 62H93z" fill="#15211f"/></svg>`;
 const TOLDO=(w=1080,h=230,n=9,c1=C.r,c2='#fff')=>{const s=w/n;let o='';for(let i=0;i<n;i++)o+=`<path d="M${i*s} 0h${s}v${h-s/2}a${s/2} ${s/2} 0 0 1-${s} 0z" fill="${i%2?c2:c1}"/><path d="M${i*s} ${h-s/2-26}h${s}v26a${s/2} ${s/2} 0 0 1-${s} 0z" fill="#000" opacity=".12"/>`;return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${o}</svg>`};
@@ -78,7 +93,6 @@ function endHTML(R){return `<div id="end" class="bg" style="background:${C.g};co
 <div class="s abs" style="left:72px;right:200px;top:735px;font:600 44px/1.25 Archivo">Hago páginas para negocios pequeños en Colombia.</div>
 <div class="bub">PÁGINA</div><div class="inp"><span></span><div class="snd"><svg viewBox="0 0 96 96"><path d="M30 26l42 22-42 22 7-22z" fill="#fff"/></svg></div></div><div class="us">${LOGO}@vitrinalista.co</div></div>`}
 function endUp(e,b,t){
-  e.style.clipPath=`inset(0 0 ${(1-out(b/.7))*100}% 0)`;
   e.querySelector('.aw').style.transform=`translateY(${(1-back((b-.2)/1))*-260}px)`;
   const T=e.querySelector('.t');T.style.transform=`translateY(${(1-out((b-.3)/.8))*80}px)`;T.style.opacity=cl((b-.3)/.4);
   e.querySelector('.s').style.opacity=cl((b-.9)/.5);

@@ -10,7 +10,7 @@ body{font-family:Archivo,sans-serif;color:#15130f}
 /* titulares */
 .cap{position:absolute;left:72px;right:72px;top:232px;font-weight:850;font-stretch:78%;font-size:112px;line-height:.98;letter-spacing:-.018em}
 .cap .w{display:inline-block;overflow:hidden;vertical-align:top;padding:.05em .02em .1em;margin:-.05em -.02em -.1em}
-.cap .w i{display:inline-block;font-style:normal}
+.cap .w i{display:inline-block;font-style:normal}.cap em{font-style:normal}
 .cap .hl i{padding:0 .12em;margin:0 -.04em}
 .tag{position:absolute;left:72px;top:150px;font-weight:700;font-size:36px;font-stretch:90%}
 .ej{position:absolute;right:72px;top:154px;font-weight:600;font-size:30px;opacity:.8}
