@@ -68,3 +68,5 @@ body{font-family:Archivo,sans-serif;color:#15130f}
 #end .snd{position:absolute;right:14px;top:14px;width:96px;height:96px;border-radius:50%;background:#0c6b58}
 #end .us{position:absolute;left:72px;top:1330px;font:800 74px/1 Archivo;font-stretch:88%;letter-spacing:-.02em}
 .tb{position:absolute;left:0;right:0;top:0;height:48px;z-index:5}.long .sb{visibility:hidden}.bx .sb{visibility:visible}
+#end .us{top:1310px;display:flex;align-items:center;gap:28px}#end .us svg{flex:none;width:141px;height:110px}
+#end .snd{background:#134a47}

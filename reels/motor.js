@@ -1,6 +1,6 @@
 // Motor: todo depende solo de t (segundos), así cada cuadro se puede volver a generar igual.
 const BEAT=0.6;
-const C={y:'#ffc91f',r:'#e8391f',b:'#1746c9',g:'#0b6e54',k:'#15130f',w:'#ffffff',p:'#ffb3c4'};
+const C={y:'#ffc91f',r:'#e8391f',b:'#1746c9',g:'#0f4a48',k:'#15130f',w:'#ffffff',p:'#ffb3c4'};
 const INK={y:C.k,w:C.k,p:C.k,r:C.w,b:C.w,g:C.w,k:C.w};
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const out=x=>1-Math.pow(1-cl(x),4);
@@ -71,11 +71,12 @@ function build(R){
   cues.push(['whoosh',eb0*BEAT],['pop',(eb0+3.9)*BEAT],['ding',(eb0+4)*BEAT]);
   return{render,total,cues,beats:b,endAt:eb0*BEAT};
 }
+const LOGO=`<svg width="164" height="128" xmlns="http://www.w3.org/2000/svg" viewBox="38 56 164 128"><path d="M42 60h55l23 58-27 62z" fill="#fff"/><path d="M142 60h55l-50 120-27-62z" fill="#7fa8a2"/><path d="M120 118l27 62H93z" fill="#15211f"/></svg>`;
 const TOLDO=(w=1080,h=230,n=9,c1=C.r,c2='#fff')=>{const s=w/n;let o='';for(let i=0;i<n;i++)o+=`<path d="M${i*s} 0h${s}v${h-s/2}a${s/2} ${s/2} 0 0 1-${s} 0z" fill="${i%2?c2:c1}"/><path d="M${i*s} ${h-s/2-26}h${s}v26a${s/2} ${s/2} 0 0 1-${s} 0z" fill="#000" opacity=".12"/>`;return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${o}</svg>`};
-function endHTML(R){return `<div id="end" class="bg" style="background:${C.b};color:#fff"><div class="aw abs" style="left:0;top:0">${TOLDO(1080,250)}</div>
+function endHTML(R){return `<div id="end" class="bg" style="background:${C.g};color:#fff"><div class="aw abs" style="left:0;top:0">${TOLDO(1080,250,9,C.y)}</div>
 <div class="t abs" style="left:72px;right:72px;top:345px;font:850 122px/.96 Archivo;font-stretch:78%;letter-spacing:-.018em">${R.end||'¿Quieres la tuya? Escríbeme'}</div>
 <div class="s abs" style="left:72px;right:200px;top:735px;font:600 44px/1.25 Archivo">Hago páginas para negocios pequeños en Colombia.</div>
-<div class="bub">PÁGINA</div><div class="inp"><span></span><div class="snd"><svg viewBox="0 0 96 96"><path d="M30 26l42 22-42 22 7-22z" fill="#fff"/></svg></div></div><div class="us">@vitrinalista.co</div></div>`}
+<div class="bub">PÁGINA</div><div class="inp"><span></span><div class="snd"><svg viewBox="0 0 96 96"><path d="M30 26l42 22-42 22 7-22z" fill="#fff"/></svg></div></div><div class="us">${LOGO}@vitrinalista.co</div></div>`}
 function endUp(e,b,t){
   e.style.clipPath=`inset(0 0 ${(1-out(b/.7))*100}% 0)`;
   e.querySelector('.aw').style.transform=`translateY(${(1-back((b-.2)/1))*-260}px)`;
