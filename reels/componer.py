@@ -29,7 +29,7 @@ wav, fps, salida = sys.argv[1:4]
 ff = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-framerate', fps, '-i', '-', '-i', wav,
     '-vf', 'scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709',
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-profile:v', 'high', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
-    '-af', 'alimiter=limit=0.8:level=false:latency=true', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', '-shortest', salida], stdin=subprocess.PIPE)
+    '-af', 'volume=-1.4dB', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-movflags', '+faststart', '-shortest', salida], stdin=subprocess.PIPE)
 while l := sys.stdin.buffer.readline():
     q = json.loads(l); im = [leer(n) for n in q['n']]
     r = im[0] if len(im) == 1 else unir(im[0], im[1], q['tr'], q['u'], q['i'])
